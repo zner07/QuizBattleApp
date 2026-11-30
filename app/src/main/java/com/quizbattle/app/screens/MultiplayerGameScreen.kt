@@ -53,6 +53,8 @@ fun MultiplayerGameScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .navigationBarsPadding()
     ) {
         AppTopBar(
             title = "Question $questionNumber / $totalQuestions",
