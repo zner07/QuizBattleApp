@@ -43,6 +43,8 @@ fun MultiplayerResultsScreen(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
+            .statusBarsPadding()
+            .navigationBarsPadding()
     ) {
         AppTopBar(
             title = "Game Results",
