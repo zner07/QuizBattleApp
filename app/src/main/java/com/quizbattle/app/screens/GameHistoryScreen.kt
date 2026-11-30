@@ -33,6 +33,8 @@ import com.quizbattle.app.ui.theme.CharcoalGreen
 import com.quizbattle.app.ui.theme.Coral
 import com.quizbattle.app.ui.theme.DeepTeal
 import com.quizbattle.app.ui.theme.QuizBattleTheme
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 
 /**
  * Display data for one completed game.

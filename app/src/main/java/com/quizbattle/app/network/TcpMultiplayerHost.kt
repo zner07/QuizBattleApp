@@ -1,4 +1,4 @@
-﻿
+
 package com.quizbattle.app.network
 
 import android.os.Handler
@@ -206,16 +206,23 @@ class TcpMultiplayerHost(
     }
 
     private fun makeUniqueName(name: String): String {
-        val existingNames = clients.values.map { it.nickname }
+        val existingNames = (clients.values.map { it.nickname } + "Host")
+            .map { it.lowercase() }
+            .toSet()
 
-        if (name !in existingNames) return name
+        if (name.lowercase() !in existingNames) return name
 
         var suffix = 2
-        while ("$name $suffix" in existingNames) {
+        while (true) {
+            val suffixText = " $suffix"
+            val candidate = name.take(20 - suffixText.length) + suffixText
+
+            if (candidate.lowercase() !in existingNames) {
+                return candidate
+            }
+
             suffix++
         }
-
-        return "$name $suffix".take(20)
     }
 
     private fun notifyPlayersChanged() {

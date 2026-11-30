@@ -1,5 +1,4 @@
-﻿
-package com.quizbattle.app.navigation
+﻿package com.quizbattle.app.navigation
 
 import androidx.compose.runtime.DisposableEffect
 import com.quizbattle.app.network.TcpMultiplayerHost
@@ -465,63 +464,52 @@ fun QuizBattleNavHost(modifier: Modifier = Modifier) {
     showShortToast("Host error: $message")
 },
                         onClientMessage = { playerName, message ->
-    if (message.optString("type") == "answer") {
-        val questionIndex = message.optInt("questionIndex", -1)
-        val answerIndex = message.optInt("answerIndex", -1)
+                            if (message.optString("type") == "answer") {
+                                val questionIndex = message.optInt("questionIndex", -1)
+                                val answerIndex = message.optInt("answerIndex", -1)
 
-        android.util.Log.d(
-            "QuizBattleWiFi",
-            "ANSWER RECEIVED: player=$playerName, questionIndex=$questionIndex, currentQuestionIndex=$wifiQuestionIndex, answerIndex=$answerIndex, answerText=${wifiAnswers.getOrNull(answerIndex)}, locked=$wifiAnswerLocked"
-        )
+                                if (
+                                    questionIndex == wifiQuestionIndex &&
+                                    answerIndex in 0..3 &&
+                                    !wifiAnswerLocked &&
+                                    playerName !in wifiSubmittedAnswers
+                                ) {
+                                    val updatedAnswers =
+                                        wifiSubmittedAnswers + (playerName to answerIndex)
 
-        if (
-            questionIndex == wifiQuestionIndex &&
-            answerIndex in 0..3 &&
-            !wifiAnswerLocked &&
-            playerName !in wifiSubmittedAnswers
-        ) {
-            val updatedAnswers =
-                wifiSubmittedAnswers + (playerName to answerIndex)
+                                    wifiSubmittedAnswers = updatedAnswers
 
-            wifiSubmittedAnswers = updatedAnswers
+                                    val participants = (connectedPlayers + "Host").distinct()
 
-            if (
-                connectedPlayers.isNotEmpty() &&
-                connectedPlayers.all { it in updatedAnswers }
-            ) {
-                val correctIndex =
-                    wifiGameSession?.currentQuestion?.correctAnswerIndex ?: -1
+                                    if (participants.all { it in updatedAnswers }) {
+                                        val correctIndex =
+                                            wifiGameSession?.currentQuestion?.correctAnswerIndex ?: -1
 
-                android.util.Log.d(
-                    "QuizBattleWiFi",
-                    "SCORING: question=${wifiGameSession?.currentQuestion?.text}, correctIndex=$correctIndex, correctText=${wifiGameSession?.currentQuestion?.answers?.getOrNull(correctIndex)}, submitted=$updatedAnswers"
-                )
+                                        val updatedCounts = participants.associateWith { player ->
+                                            val previous = wifiCorrectCounts[player] ?: 0
 
-                val updatedCounts = connectedPlayers.associateWith { player ->
-                    val previous = wifiCorrectCounts[player] ?: 0
+                                            if (updatedAnswers[player] == correctIndex) {
+                                                previous + 1
+                                            } else {
+                                                previous
+                                            }
+                                        }
 
-                    if (updatedAnswers[player] == correctIndex) {
-                        previous + 1
-                    } else {
-                        previous
-                    }
-                }
+                                        wifiCorrectCounts = updatedCounts
+                                        wifiScores = updatedCounts.mapValues { it.value * 100 }
+                                        wifiCorrectAnswerIndex = correctIndex
+                                        wifiAnswerLocked = true
+                                        wifiRemainingSeconds = 0
 
-                wifiCorrectCounts = updatedCounts
-                wifiScores = updatedCounts.mapValues { it.value * 100 }
-                wifiCorrectAnswerIndex = correctIndex
-                wifiAnswerLocked = true
-                wifiRemainingSeconds = 0
-
-                hostHolder.value?.broadcastToAll(
-                    org.json.JSONObject()
-                        .put("type", "question_result")
-                        .put("correctAnswerIndex", correctIndex)
-                )
-            }
-        }
-    }
-}
+                                        hostHolder.value?.broadcastToAll(
+                                            org.json.JSONObject()
+                                                .put("type", "question_result")
+                                                .put("correctAnswerIndex", correctIndex)
+                                        )
+                                    }
+                                }
+                            }
+                        }
                     )
 
                     hostHolder.value = host
@@ -567,8 +555,9 @@ fun QuizBattleNavHost(modifier: Modifier = Modifier) {
                             wifiCorrectAnswerIndex = null
                             wifiAnswerLocked = false
                             wifiSubmittedAnswers = emptyMap()
-                            wifiCorrectCounts = connectedPlayers.associateWith { 0 }
-                            wifiScores = connectedPlayers.associateWith { 0 }
+                            val participants = (connectedPlayers + "Host").distinct()
+                            wifiCorrectCounts = participants.associateWith { 0 }
+                            wifiScores = participants.associateWith { 0 }
 
                             val question = session.currentQuestion
                             val answersJson = org.json.JSONArray().apply {
@@ -814,7 +803,8 @@ navController.navigate(WIFI_MULTIPLAYER_RESULTS) {
                             val correctIndex =
                                 session.currentQuestion.correctAnswerIndex
 
-                            val updatedCounts = connectedPlayers.associateWith { player ->
+                            val participants = (connectedPlayers + "Host").distinct()
+                            val updatedCounts = participants.associateWith { player ->
                                 val previous = wifiCorrectCounts[player] ?: 0
 
                                 if (wifiSubmittedAnswers[player] == correctIndex) {
@@ -852,16 +842,39 @@ navController.navigate(WIFI_MULTIPLAYER_RESULTS) {
                     } else {
                         wifiAnswers
                     },
-                    selectedAnswerIndex = if (wifiIsHost) -1 else wifiSelectedAnswerIndex,
+                    selectedAnswerIndex = wifiSelectedAnswerIndex,
                     correctAnswerIndex = wifiCorrectAnswerIndex,
                     isAnswerLocked = wifiAnswerLocked,
                     onAnswerSelected = { answerIndex ->
-                        if (!wifiIsHost && !wifiAnswerLocked && answerIndex in 0..3) {
+                        if (wifiIsHost) {
+                            if (!wifiAnswerLocked && wifiSelectedAnswerIndex == -1 && answerIndex in 0..3) {
+                                val updatedAnswers = wifiSubmittedAnswers + ("Host" to answerIndex)
+                                wifiSubmittedAnswers = updatedAnswers
+                                wifiSelectedAnswerIndex = answerIndex
+                                val participants = (connectedPlayers + "Host").distinct()
+                                if (participants.all { it in updatedAnswers }) {
+                                    val correctIndex = session?.currentQuestion?.correctAnswerIndex ?: -1
+                                    val updatedCounts = participants.associateWith { player ->
+                                        val previous = wifiCorrectCounts[player] ?: 0
+                                        if (updatedAnswers[player] == correctIndex) previous + 1 else previous
+                                    }
+                                    wifiCorrectCounts = updatedCounts
+                                    wifiScores = updatedCounts.mapValues { it.value * 100 }
+                                    wifiCorrectAnswerIndex = correctIndex
+                                    wifiAnswerLocked = true
+                                    wifiRemainingSeconds = 0
+                                    hostHolder.value?.broadcastToAll(
+                                        org.json.JSONObject()
+                                            .put("type", "question_result")
+                                            .put("correctAnswerIndex", correctIndex)
+                                    )
+                                }
+                            }
+                        } else if (!wifiAnswerLocked && answerIndex in 0..3) {
                             val answerMessage = org.json.JSONObject()
                                 .put("type", "answer")
                                 .put("questionIndex", wifiQuestionIndex)
                                 .put("answerIndex", answerIndex)
-
                             clientHolder.value?.send(answerMessage)
                             wifiSelectedAnswerIndex = answerIndex
                             wifiAnswerLocked = true
@@ -919,7 +932,7 @@ navController.navigate(WIFI_MULTIPLAYER_RESULTS) {
                                         playerName = entry.key,
                                         score = entry.value * 100,
                                         correctAnswers = entry.value,
-                                        rank = index + 1
+                                        rank = wifiCorrectCounts.values.count { it > entry.value } + 1
                                     )
                                 }
 
@@ -1362,8 +1375,6 @@ private fun StatusScreen(
         }
     }
 }
-
-
 
 
 
