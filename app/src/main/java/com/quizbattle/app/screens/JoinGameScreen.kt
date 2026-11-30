@@ -182,6 +182,25 @@ fun JoinGameScreen(
                         )
                     }
 
+                    JoinStatusBanner(
+                        backgroundColor = ErrorContainer,
+                        contentColor = ErrorRed
+                    ) {
+                        Text(
+                            text = "✕",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = ErrorRed
+                        )
+
+                        Text(
+                            text = " In case of persistent connection error, check if Host is using a VPN.",
+                            fontSize = 10.sp,
+                            color = ErrorRed
+                        )
+
+                    }
+
                     JoinActionButton(
                         text = "Try Again",
                         enabled = true,
