@@ -1,7 +1,8 @@
-package com.quizbattle.app.models
+﻿package com.quizbattle.app.models
 
 import kotlin.math.roundToInt
 import kotlin.random.Random
+import java.util.UUID
 
 /**
  * One single-player game in progress.
@@ -19,6 +20,7 @@ data class GameSession(
     val quizId: Long,
     val quizTitle: String,
     val questions: List<Question>,
+    val sessionId: String = UUID.randomUUID().toString(),
     val currentIndex: Int = 0,
     val selectedAnswerIndex: Int = NO_ANSWER_SELECTED,
     val correctCount: Int = 0

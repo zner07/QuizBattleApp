@@ -1,3 +1,4 @@
+
 package com.quizbattle.app.screens
 
 import androidx.compose.foundation.background
@@ -29,19 +30,15 @@ import com.quizbattle.app.ui.theme.CharcoalGreen
 import com.quizbattle.app.ui.theme.Coral
 import com.quizbattle.app.ui.theme.Mint
 import com.quizbattle.app.ui.theme.CardWhite
-import com.quizbattle.app.ui.theme.ErrorContainer
-import com.quizbattle.app.ui.theme.ErrorRed
 import com.quizbattle.app.ui.theme.DeepTeal
-import com.quizbattle.app.ui.theme.DisabledGray
-import com.quizbattle.app.ui.theme.DisabledText
 import com.quizbattle.app.ui.theme.QuizBattleTheme
-
 
 @Composable
 fun MultiplayerMenuScreen(
     onBackClick: () -> Unit,
     onHostGameClick: () -> Unit,
     onJoinGameClick: () -> Unit,
+    onPreviewDemoClick: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -59,8 +56,7 @@ fun MultiplayerMenuScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
-        ){
-
+        ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -70,8 +66,7 @@ fun MultiplayerMenuScreen(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = "All devices must join the same Wi-Fi hotspot. " +
-                            "\nInternet is not required",
+                    text = "All devices must join the same Wi-Fi hotspot.\nInternet is not required",
                     style = MaterialTheme.typography.bodySmall,
                     color = CharcoalGreen,
                     textAlign = TextAlign.Center
@@ -86,25 +81,21 @@ fun MultiplayerMenuScreen(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 contentAlignment = Alignment.Center
             ) {
-
-
                 Column(
-                    modifier = Modifier
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = "Host Game",
                         textAlign = TextAlign.Left,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Bold
                     )
 
                     Spacer(modifier = Modifier.height(5.dp))
 
                     Text(
-                        text = "1. Turn on your phone hotspot." +
-                                "\n2. Tap \"Host Game\"." +
-                                "\n3. Share your IP with up to 3 friends.",
-
+                        text = "1. Turn on your phone hotspot.\n" +
+                                "2. Tap \"Host Game\".\n" +
+                                "3. Share your IP with up to 3 friends.",
                         style = MaterialTheme.typography.bodySmall,
                         color = CharcoalGreen,
                         textAlign = TextAlign.Left
@@ -120,6 +111,7 @@ fun MultiplayerMenuScreen(
                     )
                 }
             }
+
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -128,21 +120,16 @@ fun MultiplayerMenuScreen(
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 contentAlignment = Alignment.Center
             ) {
-
                 Column(
-                    modifier = Modifier
-
-                        .navigationBarsPadding()
-                        .padding(horizontal = 4.dp, vertical = 2.dp)
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
                 ) {
                     Text(
                         text = "Join Game",
                         textAlign = TextAlign.Left,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.Bold
                     )
 
                     Spacer(modifier = Modifier.height(5.dp))
-
 
                     Text(
                         text = "Connect to a host using their IP address and your nickname.",
@@ -163,6 +150,43 @@ fun MultiplayerMenuScreen(
                     )
                 }
             }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(CardWhite)
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ) {
+                Column(
+                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = "Demo Preview",
+                        fontWeight = FontWeight.Bold,
+                        color = DeepTeal
+                    )
+
+                    Spacer(modifier = Modifier.height(5.dp))
+
+                    Text(
+                        text = "Try the multiplayer gameplay and results screens using sample demo data. No devices will connect.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = CharcoalGreen
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    PrimaryButton(
+                        text = "Preview Demo",
+                        onClick = onPreviewDemoClick,
+                        modifier = Modifier.fillMaxWidth(),
+                        containerColor = Mint,
+                        contentColor = CharcoalGreen,
+                        height = 56.dp
+                    )
+                }
+            }
         }
     }
 }
@@ -172,9 +196,10 @@ fun MultiplayerMenuScreen(
 private fun MultiplayerMenuScreenPreview() {
     QuizBattleTheme {
         MultiplayerMenuScreen(
-            onHostGameClick = { },
-            onBackClick = { },
-            onJoinGameClick = { }
+            onHostGameClick = {},
+            onBackClick = {},
+            onJoinGameClick = {},
+            onPreviewDemoClick = {}
         )
     }
 }

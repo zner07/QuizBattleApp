@@ -45,7 +45,10 @@ data class GameHistoryItem(
     val correctCount: Int,
     val totalQuestions: Int,
     val scorePercent: Int,
-    val modeLabel: String = "Single Player"
+    val modeLabel: String = "Single Player",
+    val playerName: String = "You",
+    val rank: Int? = null,
+    val scorePoints: Int = 0
 )
 
 /**
@@ -125,6 +128,18 @@ private fun GameHistoryCard(
                 text = game.playedAt,
                 style = MaterialTheme.typography.bodySmall,
                 color = CharcoalGreen.copy(alpha = 0.65f)
+            )
+
+            Spacer(modifier = Modifier.height(2.dp))
+
+            Text(
+                text = if (game.modeLabel.contains("Multiplayer", ignoreCase = true))
+                    "Player: ${game.playerName}" +
+                        (game.rank?.let { " • Rank #$it" } ?: "")
+                else
+                    game.playerName,
+                style = MaterialTheme.typography.bodySmall,
+                color = CharcoalGreen.copy(alpha = 0.75f)
             )
 
             Spacer(modifier = Modifier.height(2.dp))
@@ -271,3 +286,4 @@ private fun GameHistoryScreenEmptyPreview() {
         )
     }
 }
+

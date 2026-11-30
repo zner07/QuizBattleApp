@@ -1,4 +1,4 @@
-
+﻿
 package com.quizbattle.app.screens
 
 import androidx.compose.foundation.background
@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.sp
 import com.quizbattle.app.components.AnswerOption
 import com.quizbattle.app.components.AnswerOptionState
 import com.quizbattle.app.components.AppTopBar
+import com.quizbattle.app.components.PrimaryButton
 
 @Composable
 fun MultiplayerGameScreen(
@@ -38,7 +39,9 @@ fun MultiplayerGameScreen(
     correctAnswerIndex: Int?,
     isAnswerLocked: Boolean,
     onAnswerSelected: (Int) -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onNextClick: (() -> Unit)? = null,
+    onSeeResultsClick: (() -> Unit)? = null
 ) {
     val timerText = String.format(
         "%02d:%02d",
@@ -83,7 +86,7 @@ fun MultiplayerGameScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(50.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer
             ) {
                 Column(
@@ -118,9 +121,7 @@ fun MultiplayerGameScreen(
                 color = MaterialTheme.colorScheme.surface,
                 shadowElevation = 2.dp
             ) {
-                Column(
-                    modifier = Modifier.padding(20.dp)
-                ) {
+                Column(modifier = Modifier.padding(20.dp)) {
                     Text(
                         text = "QUESTION $questionNumber",
                         fontSize = 12.sp,
@@ -161,7 +162,8 @@ fun MultiplayerGameScreen(
                         index == selectedAnswerIndex ->
                             AnswerOptionState.SelectedWrong
 
-                        else -> AnswerOptionState.Default
+                        else ->
+                            AnswerOptionState.Default
                     }
 
                     AnswerOption(
@@ -184,14 +186,16 @@ fun MultiplayerGameScreen(
                 shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant
             ) {
-                Row(
-                    modifier = Modifier.padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    val statusMessage = when {
+                Text(
+                    text = when {
                         correctAnswerIndex != null ->
-                            "The host has revealed the correct answer."
+                            if (onNextClick != null) {
+                                "Correct answer: ${answers.getOrNull(correctAnswerIndex).orEmpty()}"
+                            } else if (selectedAnswerIndex == correctAnswerIndex) {
+                                "Correct answer!"
+                            } else {
+                                "Incorrect answer. Check the highlighted correct answer."
+                            }
 
                         isAnswerLocked ->
                             "Waiting for the host to reveal the answer..."
@@ -201,14 +205,30 @@ fun MultiplayerGameScreen(
 
                         else ->
                             "Choose your answer before time runs out."
-                    }
+                    },
+                    modifier = Modifier.padding(14.dp),
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    fontWeight = FontWeight.Medium
+                )
+            }
 
-                    Text(
-                        text = statusMessage,
-                        fontSize = 13.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        fontWeight = FontWeight.Medium
+            if (correctAnswerIndex != null) {
+                Spacer(modifier = Modifier.height(16.dp))
+
+                if (questionNumber < totalQuestions && onNextClick != null) {
+                    PrimaryButton(
+                        text = "Next Question",
+                        onClick = onNextClick
+                    )
+                } else if (
+                    questionNumber >= totalQuestions &&
+                    (onSeeResultsClick != null || onNextClick != null)
+                ) {
+                    PrimaryButton(
+                        text = "See Results",
+                        onClick = onSeeResultsClick ?: onNextClick ?: {}
                     )
                 }
             }
@@ -227,12 +247,7 @@ private fun MultiplayerGameScreenPreview() {
             totalQuestions = 10,
             remainingSeconds = 15,
             questionText = "Which programming language is primarily used for Android development?",
-            answers = listOf(
-                "Kotlin",
-                "Swift",
-                "Ruby",
-                "PHP"
-            ),
+            answers = listOf("Kotlin", "Swift", "Ruby", "PHP"),
             selectedAnswerIndex = -1,
             correctAnswerIndex = null,
             isAnswerLocked = false,
@@ -251,17 +266,16 @@ private fun MultiplayerGameScreenAnsweredPreview() {
             totalQuestions = 10,
             remainingSeconds = 8,
             questionText = "Which programming language is primarily used for Android development?",
-            answers = listOf(
-                "Kotlin",
-                "Swift",
-                "Ruby",
-                "PHP"
-            ),
+            answers = listOf("Kotlin", "Swift", "Ruby", "PHP"),
             selectedAnswerIndex = 0,
-            correctAnswerIndex = null,
+            correctAnswerIndex = 0,
             isAnswerLocked = true,
             onAnswerSelected = {},
-            onBackClick = {}
+            onBackClick = {},
+            onNextClick = {}
         )
     }
 }
+
+
+

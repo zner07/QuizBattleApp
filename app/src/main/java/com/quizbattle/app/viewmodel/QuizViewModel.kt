@@ -1,4 +1,4 @@
-package com.quizbattle.app.viewmodel
+﻿package com.quizbattle.app.viewmodel
 
 import android.app.Application
 import android.content.Context
@@ -7,6 +7,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.Room
 import com.quizbattle.app.data.local.database.QuizBattleDatabase
+import com.quizbattle.app.data.local.entity.GameHistoryEntity
 import com.quizbattle.app.data.repository.QuizRepository
 import com.quizbattle.app.models.Quiz
 import kotlinx.coroutines.CancellationException
@@ -24,9 +25,9 @@ private const val TAG = "QuizViewModel"
  */
 class QuizViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository = QuizRepository(
-        DatabaseProvider.get(application).quizDao()
-    )
+    private val database = DatabaseProvider.get(application)
+    private val repository = QuizRepository(database.quizDao())
+    private val historyDao = database.gameHistoryDao()
 
     // null  = still loading from the database
     // empty = loaded, but there are no quizzes yet
@@ -38,7 +39,21 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
+    private val _gameHistory = MutableStateFlow<List<GameHistoryEntity>>(emptyList())
+    val gameHistory: StateFlow<List<GameHistoryEntity>> = _gameHistory.asStateFlow()
+
     init {
+        viewModelScope.launch {
+            historyDao.observeHistory()
+                .catch { error ->
+                    Log.e(TAG, "Could not load game history", error)
+                    _errorMessage.value = "Could not load game history."
+                }
+                .collect { records ->
+                    _gameHistory.value = records
+                }
+        }
+
         // Start watching the database. Every change sends a fresh list.
         viewModelScope.launch {
             repository.observeQuizzes()
@@ -82,6 +97,26 @@ class QuizViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+
+    /** Saves one or more completed game history records. Duplicate session/player pairs are ignored. */
+    fun saveGameHistory(records: List<GameHistoryEntity>) {
+        if (records.isEmpty()) return
+
+        viewModelScope.launch {
+            try {
+                historyDao.insertHistory(records)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Could not save game history", e)
+                _errorMessage.value = "Could not save game history."
+            }
+        }
+    }
+
+    fun saveGameHistory(record: GameHistoryEntity) {
+        saveGameHistory(listOf(record))
+    }
     /** Call after the error message has been shown. */
     fun clearError() {
         _errorMessage.value = null
@@ -131,7 +166,10 @@ private object DatabaseProvider {
                 context.applicationContext,
                 QuizBattleDatabase::class.java,
                 "quizbattle.db"
-            ).build().also { instance = it }
+            )
+                .addMigrations(QuizBattleDatabase.MIGRATION_1_2)
+                .build().also { instance = it }
         }
     }
 }
+
