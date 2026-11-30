@@ -224,6 +224,16 @@ fun HostLobbyScreen(
             }
         }
 
+        Text(
+            text = "Check if VPN is enabled and \ndisable it to let other players connect.",
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp),
+            color = CharcoalGreen,
+            style = MaterialTheme.typography.bodySmall,
+            textAlign = TextAlign.Center
+        )
+
         // Start Game button
         PrimaryButton(
             text = "Start Game",
