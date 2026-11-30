@@ -867,7 +867,7 @@ navController.navigate(WIFI_MULTIPLAYER_RESULTS) {
                             wifiAnswerLocked = true
                         }
                     },
-                    onNextClick = {
+                    onNextClick = if (wifiIsHost) ({
                         val currentSession = wifiGameSession
 
                         if (
@@ -901,8 +901,8 @@ navController.navigate(WIFI_MULTIPLAYER_RESULTS) {
                                     .put("remainingSeconds", 30)
                             )
                         }
-                    },
-                    onSeeResultsClick = {
+                    }) else null,
+                    onSeeResultsClick = if (wifiIsHost) ({
                         if (
                             wifiIsHost &&
                             wifiAnswerLocked &&
@@ -970,7 +970,7 @@ navController.navigate(WIFI_MULTIPLAYER_RESULTS) {
                                 launchSingleTop = true
                             }
                         }
-                    },
+                    }) else null,
                     onBackClick = {
                         if (wifiIsHost) {
                             hostHolder.value?.stop()
@@ -996,7 +996,7 @@ navController.navigate(WIFI_MULTIPLAYER_RESULTS) {
         }
 composable(Routes.GAME_HISTORY) {
             val dateFormatter = remember {
-                SimpleDateFormat("MMMM d, yyyy ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ h:mm a", Locale.getDefault())
+                SimpleDateFormat("MMMM d, yyyy \u2022 h:mm a", Locale.getDefault())
             }
 
             val historyItems = gameHistory.map { record ->
