@@ -845,6 +845,7 @@ navController.navigate(WIFI_MULTIPLAYER_RESULTS) {
                     selectedAnswerIndex = wifiSelectedAnswerIndex,
                     correctAnswerIndex = wifiCorrectAnswerIndex,
                     isAnswerLocked = wifiAnswerLocked,
+                    isHost = wifiIsHost,
                     onAnswerSelected = { answerIndex ->
                         if (wifiIsHost) {
                             if (!wifiAnswerLocked && wifiSelectedAnswerIndex == -1 && answerIndex in 0..3) {

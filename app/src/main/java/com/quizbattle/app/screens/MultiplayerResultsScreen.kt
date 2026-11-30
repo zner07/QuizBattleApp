@@ -41,6 +41,10 @@ fun MultiplayerResultsScreen(
     results: List<MultiplayerResultItem>,
     onBackToHomeClick: () -> Unit
 ) {
+    val sortedResults = results.sortedBy { it.rank }
+    val winners = sortedResults.filter { it.rank == 1 }
+    val winnerNames = winners.joinToString(" & ") { it.playerName }
+
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -97,17 +101,18 @@ fun MultiplayerResultsScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     Text(
-                        text = results.firstOrNull()?.playerName ?: "No players",
-                        fontSize = 23.sp,
+                        text = winnerNames.ifEmpty { "No players" },
+                        fontSize = if (winners.size > 1) 18.sp else 23.sp,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        textAlign = TextAlign.Center
                     )
 
                     Text(
-                        text = if (results.isNotEmpty()) {
-                            "1ST PLACE"
-                        } else {
-                            "NO RESULTS AVAILABLE"
+                        text = when {
+                            results.isEmpty() -> "NO RESULTS AVAILABLE"
+                            winners.size > 1 -> "TIE · 1ST PLACE"
+                            else -> "1ST PLACE"
                         },
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,

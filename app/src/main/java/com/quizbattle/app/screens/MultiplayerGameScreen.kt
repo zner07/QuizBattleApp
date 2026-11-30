@@ -43,7 +43,8 @@ fun MultiplayerGameScreen(
     onAnswerSelected: (Int) -> Unit,
     onBackClick: () -> Unit,
     onNextClick: (() -> Unit)? = null,
-    onSeeResultsClick: (() -> Unit)? = null
+    onSeeResultsClick: (() -> Unit)? = null,
+    isHost: Boolean = false
 ) {
     val timerText = String.format(
         "%02d:%02d",
@@ -205,7 +206,11 @@ fun MultiplayerGameScreen(
                             "Waiting for the host to reveal the answer..."
 
                         selectedAnswerIndex != -1 ->
-                            "Answer submitted! Waiting for the host..."
+                            if (isHost) {
+                                "Answer submitted! Waiting for other players..."
+                            } else {
+                                "Answer submitted! Waiting for the host..."
+                            }
 
                         else ->
                             "Choose your answer before time runs out."
