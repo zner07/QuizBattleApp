@@ -194,7 +194,7 @@ fun JoinGameScreen(
                         )
 
                         Text(
-                            text = " In case of persistent connection error, check if Host is using a VPN.",
+                            text = " In case of persistent connection error, check if VPN is enabled for host or player and disable it to connect.",
                             fontSize = 10.sp,
                             color = ErrorRed
                         )
