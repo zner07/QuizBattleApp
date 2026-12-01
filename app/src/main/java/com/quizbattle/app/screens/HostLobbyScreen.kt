@@ -225,7 +225,7 @@ fun HostLobbyScreen(
         }
 
         Text(
-            text = "Check if VPN is enabled and \ndisable it to let other players connect.",
+            text = "Check if VPN is enabled in both host and client \n and disable it to let other players connect.",
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp),
