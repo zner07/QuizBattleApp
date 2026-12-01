@@ -140,8 +140,6 @@ Testing was performed using two physical Android devices.
 
 ## Developers
 
-**Group 11**
-Carilo, Renz Mariz 
-Julongbayan, Ivy Emerald
+Carilo, Renz Mariz - Julongbayan, Ivy Emerald
 
 Developed as a CS312 Final Project.
